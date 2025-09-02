@@ -681,7 +681,7 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
   @override
   FloatingSearchAppBarStyle get newValue {
     final theme = Theme.of(context);
-    final appBar = theme.appBarTheme;
+    final AppBarThemeData appBar = theme.appBarTheme;
     final direction = Directionality.of(context);
 
     return FloatingSearchAppBarStyle(
