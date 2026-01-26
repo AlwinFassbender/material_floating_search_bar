@@ -1,3 +1,19 @@
+## 0.4.2
+
+* **Breaking** Replaced deprecated `ToolbarOptions` with `EditableTextContextMenuBuilder`
+
+## 0.4.1
+
+* **Retracted** Due to incorrect sdk constraints
+
+## 0.4.0
+
+* **Retracted** Due to incorrect sdk constraints
+
+## 0.3.8
+
+* **Initial Release** of continued package
+
 ## 0.3.7
 
 * **Fixed** #72

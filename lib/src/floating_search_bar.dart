@@ -5,7 +5,7 @@ import 'package:flutter/material.dart'
     hide ImplicitlyAnimatedWidget, ImplicitlyAnimatedWidgetState;
 import 'package:flutter/services.dart';
 
-import 'package:material_floating_search_bar/material_floating_search_bar.dart';
+import '../material_floating_search_bar_2.dart';
 
 import 'floating_search_bar_dismissable.dart';
 import 'search_bar_style.dart';
@@ -24,6 +24,63 @@ typedef FloatingSearchBarBuilder = Widget Function(
 /// transitions similar to the ones used extensively
 /// by Google in their apps.
 class FloatingSearchBar extends ImplicitlyAnimatedWidget {
+  const FloatingSearchBar({
+    Key? key,
+    Duration implicitDuration = const Duration(milliseconds: 600),
+    Curve implicitCurve = Curves.linear,
+    this.body,
+    this.accentColor,
+    this.backgroundColor,
+    this.shadowColor = Colors.black87,
+    this.iconColor,
+    this.backdropColor,
+    this.margins,
+    this.padding,
+    this.insets,
+    this.height = 48.0,
+    this.elevation = 4.0,
+    this.width,
+    this.openWidth,
+    this.axisAlignment = 0.0,
+    this.openAxisAlignment,
+    this.border,
+    this.borderRadius = const BorderRadius.all(Radius.circular(4)),
+    this.hintStyle,
+    this.queryStyle,
+    this.clearQueryOnClose = true,
+    this.automaticallyImplyDrawerHamburger = true,
+    this.automaticallyImplyBackButton = true,
+    this.closeOnBackdropTap = true,
+    this.progress = false,
+    this.transitionDuration = const Duration(milliseconds: 500),
+    this.transitionCurve = Curves.ease,
+    this.debounceDelay = Duration.zero,
+    this.title,
+    this.hint = 'Search...',
+    this.actions,
+    this.leadingActions,
+    this.onQueryChanged,
+    this.onSubmitted,
+    this.onFocusChanged,
+    this.transition,
+    required this.builder,
+    this.controller,
+    this.textInputAction = TextInputAction.search,
+    this.textInputType = TextInputType.text,
+    this.autocorrect = true,
+    this.contextMenuBuilder,
+    Duration? showAfter,
+    this.isScrollControlled = false,
+    this.physics,
+    this.scrollController,
+    this.scrollPadding = const EdgeInsets.symmetric(vertical: 16),
+    this.showCursor = true,
+    bool initiallyHidden = false,
+    this.onKeyEvent,
+  })  : showAfter =
+            showAfter ?? (initiallyHidden ? const Duration(days: 1) : null),
+        super(key, implicitDuration, implicitCurve);
+
   /// The widget displayed below the `FloatingSearchBar`.
   ///
   /// This is useful, if the `FloatingSearchBar` should react
@@ -303,11 +360,11 @@ class FloatingSearchBar extends ImplicitlyAnimatedWidget {
   /// {@endtemplate}
   final bool autocorrect;
 
-  /// {@template floating_search_bar.toolbarOptions}
-  /// The [ToolbarOptions] of the [TextField] of
+  /// {@template floating_search_bar. contextMenuBuilder}
+  /// The [EditableTextContextMenuBuilder] of the [TextField] of
   /// this `FloatingSearchBar`.
   /// {@endtemplate}
-  final ToolbarOptions? toolbarOptions;
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
 
   /// Hides the `FloatingSearchBar` intially for the specified
   /// duration and then translates it from the top to its position.
@@ -344,62 +401,6 @@ class FloatingSearchBar extends ImplicitlyAnimatedWidget {
   /// The [EdgeInsets] of the [SingleChildScrollView] holding the expandable body of
   /// this `FloatingSearchBar`.
   final EdgeInsets scrollPadding;
-  const FloatingSearchBar({
-    Key? key,
-    Duration implicitDuration = const Duration(milliseconds: 600),
-    Curve implicitCurve = Curves.linear,
-    this.body,
-    this.accentColor,
-    this.backgroundColor,
-    this.shadowColor = Colors.black87,
-    this.iconColor,
-    this.backdropColor,
-    this.margins,
-    this.padding,
-    this.insets,
-    this.height = 48.0,
-    this.elevation = 4.0,
-    this.width,
-    this.openWidth,
-    this.axisAlignment = 0.0,
-    this.openAxisAlignment,
-    this.border,
-    this.borderRadius = const BorderRadius.all(Radius.circular(4)),
-    this.hintStyle,
-    this.queryStyle,
-    this.clearQueryOnClose = true,
-    this.automaticallyImplyDrawerHamburger = true,
-    this.automaticallyImplyBackButton = true,
-    this.closeOnBackdropTap = true,
-    this.progress = false,
-    this.transitionDuration = const Duration(milliseconds: 500),
-    this.transitionCurve = Curves.ease,
-    this.debounceDelay = Duration.zero,
-    this.title,
-    this.hint = 'Search...',
-    this.actions,
-    this.leadingActions,
-    this.onQueryChanged,
-    this.onSubmitted,
-    this.onFocusChanged,
-    this.transition,
-    required this.builder,
-    this.controller,
-    this.textInputAction = TextInputAction.search,
-    this.textInputType = TextInputType.text,
-    this.autocorrect = true,
-    this.toolbarOptions,
-    Duration? showAfter,
-    this.isScrollControlled = false,
-    this.physics,
-    this.scrollController,
-    this.scrollPadding = const EdgeInsets.symmetric(vertical: 16),
-    this.showCursor = true,
-    bool initiallyHidden = false,
-    this.onKeyEvent,
-  })  : showAfter =
-            showAfter ?? (initiallyHidden ? const Duration(days: 1) : null),
-        super(key, implicitDuration, implicitCurve);
 
   @override
   FloatingSearchBarState createState() => FloatingSearchBarState();
@@ -414,10 +415,10 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
   final GlobalKey<FloatingSearchAppBarState> barKey = GlobalKey();
   FloatingSearchAppBarState? get barState => barKey.currentState;
 
-  late final _controller = AnimationController(
+  late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: duration,
-  )..addStatusListener((status) {
+  )..addStatusListener((AnimationStatus status) {
       if (status == AnimationStatus.dismissed) {
         _onClosed();
       }
@@ -426,22 +427,23 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
   late CurvedAnimation animation =
       CurvedAnimation(parent: _controller, curve: curve);
 
-  late final _translateController = AnimationController(
+  late final AnimationController _translateController = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 800),
   );
 
-  late var _translateAnimation = CurvedAnimation(
+  late CurvedAnimation _translateAnimation = CurvedAnimation(
     parent: _translateController,
     curve: Curves.easeInOut,
   );
 
   late Widget body;
-  final ValueNotifier<int> rebuilder = ValueNotifier(0);
+  final ValueNotifier<int> rebuilder = ValueNotifier<int>(0);
 
   late FloatingSearchBarTransition transition =
       widget.transition ?? SlideFadeFloatingSearchBarTransition();
-  late var _scrollController = widget.scrollController ?? ScrollController();
+  late ScrollController _scrollController =
+      widget.scrollController ?? ScrollController();
 
   dynamic get progress => widget.progress;
 
@@ -456,13 +458,17 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
 
   bool get isOpen => barState?.isOpen ?? false;
   set isOpen(bool value) {
-    if (value != isOpen) barState?.isOpen = value;
+    if (value != isOpen) {
+      barState?.isOpen = value;
+    }
     value ? _controller.forward() : _controller.reverse();
   }
 
   bool get isVisible => _translateController.isDismissed;
   set isVisible(bool value) {
-    if (value == isVisible) return;
+    if (value == isVisible) {
+      return;
+    }
 
     // Only hide the bar when it is not opened.
     if (!isOpen) {
@@ -486,7 +492,7 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
       _translateController.value = 1.0;
 
       if (widget.showAfter! < const Duration(days: 1)) {
-        Future.delayed(widget.showAfter!, show);
+        Future<void>.delayed(widget.showAfter!, show);
       }
     }
 
@@ -568,17 +574,17 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
 
   bool _onBodyScroll(FloatingSearchBarScrollNotification notification) {
     if (_controller.isDismissed) {
-      final pixel = notification.metrics.pixels;
-      final didReleasePointer = pixel == _lastPixel;
+      final double pixel = notification.metrics.pixels;
+      final bool didReleasePointer = pixel == _lastPixel;
 
       if (didReleasePointer) {
         _setTranslateCurve(Curves.easeInOutCubic);
-        final hide = pixel > 0.0 && _translateController.value > 0.5;
+        final bool hide = pixel > 0.0 && _translateController.value > 0.5;
         hide ? _translateController.forward() : _translateController.reverse();
       } else {
         _setTranslateCurve(Curves.linear);
 
-        final delta = pixel - _lastPixel;
+        final double delta = pixel - _lastPixel;
 
         // ScrollView jumped, do nothing in this case.
         if (delta.abs() > 100) {
@@ -600,7 +606,7 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
     transition.searchBar = this;
     body = widget.builder(context, animation);
 
-    final searchBar = SizedBox.expand(
+    final SizedBox searchBar = SizedBox.expand(
       child: isAvailableSwipeBack
           ? _getSearchBarWidget()
           : WillPopScope(
@@ -610,7 +616,8 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
     );
 
     if (widget.body != null) {
-      final body = NotificationListener<FloatingSearchBarScrollNotification>(
+      final NotificationListener<FloatingSearchBarScrollNotification> body =
+          NotificationListener<FloatingSearchBarScrollNotification>(
         onNotification: _onBodyScroll,
         child: widget.body!,
       );
@@ -618,7 +625,7 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
       return Stack(
         clipBehavior: Clip.none,
         fit: StackFit.expand,
-        children: [
+        children: <Widget>[
           body,
           RepaintBoundary(
             child: searchBar,
@@ -633,11 +640,11 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
   NotificationListener<ScrollNotification> _getSearchBarWidget() {
     return NotificationListener<ScrollNotification>(
       onNotification: _onBuilderScroll,
-      child: ValueListenableBuilder(
+      child: ValueListenableBuilder<int>(
         valueListenable: rebuilder,
-        builder: (context, __, _) => AnimatedBuilder(
+        builder: (BuildContext context, __, _) => AnimatedBuilder(
           animation: animation,
-          builder: (context, _) => Stack(
+          builder: (BuildContext context, _) => Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
               _buildBackdrop(),
@@ -650,16 +657,27 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
   }
 
   Widget _buildSearchBar() {
-    final padding = _resolve(transition.lerpPadding());
-    final borderRadius = transition.lerpBorderRadius();
+    final EdgeInsets padding = _resolve(transition.lerpPadding());
+    final BorderRadius borderRadius = transition.lerpBorderRadius();
 
-    final container = Semantics(
+    final Semantics container = Semantics(
       hidden: !isVisible,
       focusable: true,
       focused: isOpen,
       child: Padding(
         padding: transition.lerpMargin(),
         child: AnimatedBuilder(
+          animation: CurvedAnimation(
+            parent: _translateAnimation,
+            curve: const Interval(0.95, 1.0),
+          ),
+          builder: (BuildContext context, Widget? child) => Material(
+            elevation: transition.lerpElevation() *
+                (1.0 - interval(0.95, 1.0, _translateAnimation.value)),
+            shadowColor: style.shadowColor,
+            borderRadius: borderRadius,
+            child: child,
+          ),
           child: Container(
             width: transition.lerpWidth(),
             height: transition.lerpHeight(),
@@ -675,23 +693,12 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
               child: _buildInnerBar(),
             ),
           ),
-          animation: CurvedAnimation(
-            parent: _translateAnimation,
-            curve: const Interval(0.95, 1.0),
-          ),
-          builder: (context, child) => Material(
-            elevation: transition.lerpElevation() *
-                (1.0 - interval(0.95, 1.0, _translateAnimation.value)),
-            shadowColor: style.shadowColor,
-            borderRadius: borderRadius,
-            child: child,
-          ),
         ),
       ),
     );
 
-    final bar = SlideTransition(
-      position: Tween(
+    final SlideTransition bar = SlideTransition(
+      position: Tween<Offset>(
         begin: Offset.zero,
         end: const Offset(0.0, -1.0),
       ).animate(_translateAnimation),
@@ -715,15 +722,14 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
   }
 
   Widget _buildInnerBar() {
-    final textField = FloatingSearchAppBar(
+    final FloatingSearchAppBar textField = FloatingSearchAppBar(
       showCursor: widget.showCursor,
       body: null,
       key: barKey,
       height: 1000,
-      elevation: 0.0,
       controller: widget.controller,
       color: transition.lerpBackgroundColor(),
-      onFocusChanged: (isFocused) {
+      onFocusChanged: (bool isFocused) {
         isOpen = isFocused;
         widget.onFocusChanged?.call(isFocused);
       },
@@ -742,7 +748,7 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
       automaticallyImplyDrawerHamburger:
           widget.automaticallyImplyDrawerHamburger,
       automaticallyImplyBackButton: widget.automaticallyImplyBackButton,
-      toolbarOptions: widget.toolbarOptions,
+      contextMenuBuilder: widget.contextMenuBuilder,
       transitionDuration: widget.transitionDuration,
       transitionCurve: widget.transitionCurve,
       textInputAction: widget.textInputAction,
@@ -782,7 +788,7 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
               child: Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
-                children: [
+                children: <Widget>[
                   SizedBox(
                     width: transition.lerpInnerWidth(),
                     child: textField,
@@ -801,7 +807,7 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
   }
 
   Widget _buildBody() {
-    final body = transition.buildTransition(
+    final Widget body = transition.buildTransition(
       widget.isScrollControlled
           ? this.body
           : FloatingSearchBarDismissable(
@@ -825,7 +831,9 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
   }
 
   Widget _buildBackdrop() {
-    if (v == 0.0) return const SizedBox(height: 0);
+    if (v == 0.0) {
+      return const SizedBox(height: 0);
+    }
 
     return FadeTransition(
       opacity: animation,
@@ -857,8 +865,8 @@ class FloatingSearchBarState extends ImplicitlyAnimatedWidgetState<
 
   @override
   FloatingSearchBarStyle get newValue {
-    final theme = Theme.of(context);
-    final direction = Directionality.of(context);
+    final ThemeData theme = Theme.of(context);
+    final TextDirection direction = Directionality.of(context);
 
     return FloatingSearchBarStyle(
       height: widget.height,
@@ -930,7 +938,7 @@ class FloatingSearchBarController {
 
   /// Whether the [FloatingSearchBar] is currently
   /// opened/expanded.
-  bool get isOpen => _appBarState?.isOpen == true;
+  bool get isOpen => _appBarState?.isOpen ?? false;
 
   /// Whether the [FloatingSearchBar] is currently
   /// closed/collapsed.
@@ -938,7 +946,7 @@ class FloatingSearchBarController {
 
   /// Whether the [FloatingSearchBar] is currently
   /// not hidden.
-  bool get isVisible => _searchBarState?.isVisible == true;
+  bool get isVisible => _searchBarState?.isVisible ?? false;
 
   /// Whether the [FloatingSearchBar] is currently
   /// not visible.

@@ -1,14 +1,14 @@
+// ignore_for_file: avoid_equals_and_hash_code_on_mutable_classes
+
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:material_floating_search_bar/src/search_bar_style.dart';
 
 import 'floating_search_bar.dart';
+import 'search_bar_style.dart';
 import 'util/util.dart';
 import 'widgets/widgets.dart';
-
-// ignore_for_file: public_member_api_docs
 
 /// Base class for all open/close transitions
 /// for a [FloatingSearchBar].
@@ -26,7 +26,7 @@ import 'widgets/widgets.dart';
 abstract class FloatingSearchBarTransition {
   late FloatingSearchBarState searchBar;
   BuildContext get context => searchBar.context;
-  Animation get animation => searchBar.animation;
+  CurvedAnimation get animation => searchBar.animation;
   double get t => searchBar.v;
 
   FloatingSearchBarStyle get style => searchBar.style;
@@ -86,6 +86,13 @@ abstract class FloatingSearchBarTransition {
 /// An example of this can be viewed [here](https://github.com/bxqm/material_floating_search_bar/blob/master/assets/expanding_example.gif):
 /// {@endtemplate}
 class ExpandingFloatingSearchBarTransition extends FloatingSearchBarTransition {
+  /// Creates a [FloatingSearchBarTransition]
+  /// {@macro expanding_floating_search_bar_transition}
+  ExpandingFloatingSearchBarTransition({
+    this.innerElevation = 8,
+    this.divider,
+  });
+
   /// The elevation of the bar to create a lift on scroll effect
   /// when the body of the [FloatingSearchBar] gets scrolled beneath the
   /// bar.
@@ -93,13 +100,6 @@ class ExpandingFloatingSearchBarTransition extends FloatingSearchBarTransition {
 
   /// A divider to be shown between the bar and the body of the [FloatingSearchBar].
   final Widget? divider;
-
-  /// Creates a [FloatingSearchBarTransition]
-  /// {@macro expanding_floating_search_bar_transition}
-  ExpandingFloatingSearchBarTransition({
-    this.innerElevation = 8,
-    this.divider,
-  });
 
   @override
   bool get isBodyInsideSearchBar => true;
@@ -150,7 +150,9 @@ class ExpandingFloatingSearchBarTransition extends FloatingSearchBarTransition {
 
   @override
   void onBodyScrolled() {
-    if (lerpInnerElevation() < innerElevation) rebuild();
+    if (lerpInnerElevation() < innerElevation) {
+      rebuild();
+    }
   }
 
   @override
@@ -174,6 +176,11 @@ class ExpandingFloatingSearchBarTransition extends FloatingSearchBarTransition {
 /// bar.
 abstract class OverlayingFloatingSearchBarTransition
     extends FloatingSearchBarTransition {
+  OverlayingFloatingSearchBarTransition({
+    double? spacing,
+    this.divider,
+  }) : _spacing = spacing;
+
   /// The vertical spacing between the bar of the [FloatingSearchBar] and its body.
   final double? _spacing;
 
@@ -182,10 +189,6 @@ abstract class OverlayingFloatingSearchBarTransition
   /// Typically this gets revealed when the body has scrolled the amount specifieds
   /// by [spacing].
   final Widget? divider;
-  OverlayingFloatingSearchBarTransition({
-    double? spacing,
-    this.divider,
-  }) : _spacing = spacing;
 
   double get spacing => _spacing ?? searchBar.widget.scrollPadding.top;
 
@@ -216,15 +219,15 @@ abstract class OverlayingFloatingSearchBarTransition
 
   @override
   BorderRadius lerpBorderRadius() {
-    if (spacing == 0.0) return super.lerpBorderRadius();
+    if (spacing == 0.0) {
+      return super.lerpBorderRadius();
+    }
 
     return BorderRadius.lerp(
       borderRadius,
       BorderRadius.only(
         topLeft: borderRadius.topLeft,
         topRight: borderRadius.topRight,
-        bottomLeft: Radius.zero,
-        bottomRight: Radius.zero,
       ),
       scrollT,
     )!;
@@ -232,10 +235,11 @@ abstract class OverlayingFloatingSearchBarTransition
 
   @override
   Widget buildTransition(Widget content) {
-    final margin = this.margin.resolve(Directionality.of(context)).copyWith(
-          top: 0.0,
-          bottom: 0.0,
-        );
+    final EdgeInsets margin =
+        this.margin.resolve(Directionality.of(context)).copyWith(
+              top: 0.0,
+              bottom: 0.0,
+            );
 
     return Padding(
       padding: margin,
@@ -245,12 +249,16 @@ abstract class OverlayingFloatingSearchBarTransition
 
   @override
   void onBodyScrolled() {
-    if (offset < spacing) rebuild();
+    if (offset < spacing) {
+      rebuild();
+    }
   }
 
   @override
   bool operator ==(dynamic other) {
-    if (identical(this, other)) return true;
+    if (identical(this, other)) {
+      return true;
+    }
 
     return other is OverlayingFloatingSearchBarTransition &&
         other.spacing == spacing &&
@@ -272,23 +280,20 @@ class CircularFloatingSearchBarTransition
   /// Creates a [FloatingSearchBarTransition],
   /// {@macro circular_floating_search_bar_transition}
   CircularFloatingSearchBarTransition({
-    double? spacing,
-    Widget? divider,
-  }) : super(
-          spacing: spacing,
-          divider: divider,
-        );
+    super.spacing,
+    super.divider,
+  });
 
   @override
   Widget buildTransition(Widget content) {
-    final spacing = math.max(this.spacing - offset, 0.0);
+    final double spacing = math.max(this.spacing - offset, 0.0);
 
     return super.buildTransition(
       Transform.translate(
         offset: Offset(0, -spacing * (1 - t)),
         child: CircularReveal(
           fraction: t,
-          origin: const Alignment(0.0, 1.0),
+          origin: Alignment.bottomCenter,
           child: content,
         ),
       ),
@@ -304,22 +309,18 @@ class CircularFloatingSearchBarTransition
 /// {@endtemplate}
 class SlideFadeFloatingSearchBarTransition
     extends OverlayingFloatingSearchBarTransition {
-  final double translation;
-
   /// Creates a [FloatingSearchBarTransition],
   /// {@macro fade_in_floating_search_bar_transition}
   SlideFadeFloatingSearchBarTransition({
-    double? spacing,
-    Widget? divider,
+    super.spacing,
+    super.divider,
     this.translation = 32.0,
-  }) : super(
-          spacing: spacing,
-          divider: divider,
-        );
+  });
+  final double translation;
 
   @override
   Widget buildTransition(Widget content) {
-    final offset = lerpDouble(
+    final double offset = lerpDouble(
       translation,
       0.0,
       Curves.easeIn.transform(t),

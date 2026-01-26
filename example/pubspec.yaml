@@ -1,20 +1,20 @@
 name: example
-description: A new Flutter project.
+description: Example project for the material_floating_search_bar
 version: 1.0.0+1
 publish_to: none
 
 environment:
-  sdk: ">=2.12.0 <3.0.0"
+  sdk: ">=2.17.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  http: ^0.13.4
-  implicitly_animated_reorderable_list: ^0.4.2
-  material_design_icons_flutter: ^5.0.6595
-  material_floating_search_bar:
+  http: ^0.13.5
+  implicitly_animated_reorderable_list_2: ^0.5.1
+  material_design_icons_flutter: ^6.0.7096
+  material_floating_search_bar_2:
     path: ../
-  provider: ^6.0.1
+  provider: ^6.0.5
 
 dev_dependencies:
   flutter_test:

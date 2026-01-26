@@ -75,14 +75,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.0.2"
-  implicitly_animated_reorderable_list:
+  implicitly_animated_reorderable_list_2:
     dependency: "direct main"
     description:
-      name: implicitly_animated_reorderable_list
-      sha256: efe990eb011dfbc147ca6f7398f8b2ef7d7b2d89a599c590eac7525f0ea81970
+      name: implicitly_animated_reorderable_list_2
+      sha256: bcdf9bfbf78a61f7c4c7a6b53a9e570bf5096592b94e9ad07cbf78b877cd91aa
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.2"
+    version: "0.5.1"
   js:
     dependency: transitive
     description:
@@ -111,17 +111,17 @@ packages:
     dependency: "direct main"
     description:
       name: material_design_icons_flutter
-      sha256: "8c54c21cf336052193559abc64715e4885d6c9220a6dbdfc561a087266cc5385"
+      sha256: "8ef8562d16e747b2d93e5da5c2508931588939c5c00ebc8e2768e803db7dfd3c"
       url: "https://pub.dev"
     source: hosted
-    version: "5.0.6996"
-  material_floating_search_bar:
+    version: "6.0.7096"
+  material_floating_search_bar_2:
     dependency: "direct main"
     description:
       path: ".."
       relative: true
     source: path
-    version: "0.3.7"
+    version: "0.4.2"
   meta:
     dependency: transitive
     description:

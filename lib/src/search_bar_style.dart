@@ -1,24 +1,10 @@
+// ignore_for_file: avoid_equals_and_hash_code_on_mutable_classes
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-// ignore_for_file: public_member_api_docs
-
 class FloatingSearchBarStyle {
-  final Color backgroundColor;
-  final Color shadowColor;
-  final Color backdropColor;
-  final EdgeInsets padding;
-  final EdgeInsets insets;
-  final EdgeInsets margins;
-  final double height;
-  final double elevation;
-  final BorderSide border;
-  final BorderRadius borderRadius;
-  final double? maxWidth;
-  final double? openMaxWidth;
-  final double axisAlignment;
-  final double openAxisAlignment;
   const FloatingSearchBarStyle({
     required this.backgroundColor,
     required this.shadowColor,
@@ -35,6 +21,20 @@ class FloatingSearchBarStyle {
     required this.axisAlignment,
     required this.openAxisAlignment,
   });
+  final Color backgroundColor;
+  final Color shadowColor;
+  final Color backdropColor;
+  final EdgeInsets padding;
+  final EdgeInsets insets;
+  final EdgeInsets margins;
+  final double height;
+  final double elevation;
+  final BorderSide border;
+  final BorderRadius borderRadius;
+  final double? maxWidth;
+  final double? openMaxWidth;
+  final double axisAlignment;
+  final double openAxisAlignment;
 
   FloatingSearchBarStyle scaleTo(FloatingSearchBarStyle b, double t) {
     return FloatingSearchBarStyle(
@@ -61,60 +61,9 @@ class FloatingSearchBarStyle {
   String toString() {
     return 'FloatingSearchBarStyle(backgroundColor: $backgroundColor, shadowColor: $shadowColor, padding: $padding, insets: $insets, height: $height, elevation: $elevation, backdropColor: $backdropColor, border: $border, borderRadius: $borderRadius, margins: $margins, maxWidth: $maxWidth, openMaxWidth: $openMaxWidth, axisAlignment: $axisAlignment, openAxisAlignment: $openAxisAlignment)';
   }
-
-  @override
-  bool operator ==(Object o) {
-    if (identical(this, o)) return true;
-
-    return o is FloatingSearchBarStyle &&
-        o.backgroundColor == backgroundColor &&
-        o.shadowColor == shadowColor &&
-        o.padding == padding &&
-        o.insets == insets &&
-        o.height == height &&
-        o.elevation == elevation &&
-        o.backdropColor == backdropColor &&
-        o.border == border &&
-        o.borderRadius == borderRadius &&
-        o.margins == margins &&
-        o.maxWidth == maxWidth &&
-        o.openMaxWidth == openMaxWidth &&
-        o.axisAlignment == axisAlignment &&
-        o.openAxisAlignment == openAxisAlignment;
-  }
-
-  @override
-  int get hashCode {
-    return backgroundColor.hashCode ^
-        shadowColor.hashCode ^
-        padding.hashCode ^
-        insets.hashCode ^
-        height.hashCode ^
-        elevation.hashCode ^
-        backdropColor.hashCode ^
-        border.hashCode ^
-        borderRadius.hashCode ^
-        margins.hashCode ^
-        maxWidth.hashCode ^
-        openMaxWidth.hashCode ^
-        axisAlignment.hashCode ^
-        openAxisAlignment.hashCode;
-  }
 }
 
 class FloatingSearchAppBarStyle {
-  final Color accentColor;
-  final Color backgroundColor;
-  final Color shadowColor;
-  final Color iconColor;
-  final Color? colorOnScroll;
-  final EdgeInsets padding;
-  final EdgeInsets insets;
-  final double height;
-  final double elevation;
-  final double liftOnScrollElevation;
-  final TextStyle? hintStyle;
-  final TextStyle? queryStyle;
   const FloatingSearchAppBarStyle({
     required this.accentColor,
     required this.backgroundColor,
@@ -129,6 +78,18 @@ class FloatingSearchAppBarStyle {
     required this.hintStyle,
     required this.queryStyle,
   });
+  final Color accentColor;
+  final Color backgroundColor;
+  final Color shadowColor;
+  final Color iconColor;
+  final Color? colorOnScroll;
+  final EdgeInsets padding;
+  final EdgeInsets insets;
+  final double height;
+  final double elevation;
+  final double liftOnScrollElevation;
+  final TextStyle? hintStyle;
+  final TextStyle? queryStyle;
 
   FloatingSearchAppBarStyle scaleTo(FloatingSearchAppBarStyle b, double t) {
     return FloatingSearchAppBarStyle(
@@ -154,22 +115,24 @@ class FloatingSearchAppBarStyle {
   }
 
   @override
-  bool operator ==(Object o) {
-    if (identical(this, o)) return true;
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
 
-    return o is FloatingSearchAppBarStyle &&
-        o.accentColor == accentColor &&
-        o.backgroundColor == backgroundColor &&
-        o.shadowColor == shadowColor &&
-        o.iconColor == iconColor &&
-        o.colorOnScroll == colorOnScroll &&
-        o.padding == padding &&
-        o.insets == insets &&
-        o.height == height &&
-        o.elevation == elevation &&
-        o.liftOnScrollElevation == liftOnScrollElevation &&
-        o.hintStyle == hintStyle &&
-        o.queryStyle == queryStyle;
+    return other is FloatingSearchAppBarStyle &&
+        other.accentColor == accentColor &&
+        other.backgroundColor == backgroundColor &&
+        other.shadowColor == shadowColor &&
+        other.iconColor == iconColor &&
+        other.colorOnScroll == colorOnScroll &&
+        other.padding == padding &&
+        other.insets == insets &&
+        other.height == height &&
+        other.elevation == elevation &&
+        other.liftOnScrollElevation == liftOnScrollElevation &&
+        other.hintStyle == hintStyle &&
+        other.queryStyle == queryStyle;
   }
 
   @override
