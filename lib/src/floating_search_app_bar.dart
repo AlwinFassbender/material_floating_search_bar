@@ -12,51 +12,6 @@ typedef OnFocusChangedCallback = void Function(bool isFocused);
 /// This can be considered the base Widget for the full
 /// [FloatingSearchBar].
 class FloatingSearchAppBar extends ImplicitlyAnimatedWidget {
-  const FloatingSearchAppBar({
-    Key? key,
-    Duration implicitDuration = const Duration(milliseconds: 500),
-    Curve implicitCurve = Curves.linear,
-    required this.body,
-    this.accentColor,
-    this.color,
-    this.colorOnScroll,
-    this.shadowColor,
-    this.iconColor,
-    this.padding,
-    this.insets,
-    this.height = 56.0,
-    this.elevation = 0.0,
-    this.liftOnScrollElevation = 4.0,
-    this.hintStyle,
-    this.titleStyle,
-    this.brightness,
-    this.bottom,
-    this.showCursor = true,
-    this.alwaysOpened = false,
-    this.clearQueryOnClose = true,
-    this.automaticallyImplyDrawerHamburger = true,
-    this.hideKeyboardOnDownScroll = false,
-    this.automaticallyImplyBackButton = true,
-    this.progress = 0.0,
-    this.transitionDuration = const Duration(milliseconds: 500),
-    this.transitionCurve = Curves.easeOut,
-    this.debounceDelay = Duration.zero,
-    this.title,
-    this.hint = 'Search...',
-    this.actions,
-    this.leadingActions,
-    this.onQueryChanged,
-    this.onSubmitted,
-    this.onFocusChanged,
-    this.controller,
-    this.textInputAction = TextInputAction.search,
-    this.textInputType = TextInputType.text,
-    this.autocorrect = true,
-    this.contextMenuBuilder,
-    this.onKeyEvent,
-  })  : assert(progress == null || (progress is num || progress is bool)),
-        super(key, implicitDuration, implicitCurve);
-
   /// to show the cursor or not
   final bool showCursor;
 
@@ -182,10 +137,54 @@ class FloatingSearchAppBar extends ImplicitlyAnimatedWidget {
   /// {@macro floating_search_bar.autocorrect}
   final bool autocorrect;
 
-  /// {@macro floating_search_bar. contextMenuBuilder}
-  final EditableTextContextMenuBuilder? contextMenuBuilder;
+  /// {@macro floating_search_bar.toolbarOptions}
+  final ToolbarOptions? toolbarOptions;
 
   final ValueChanged<KeyEvent>? onKeyEvent;
+  const FloatingSearchAppBar({
+    Key? key,
+    Duration implicitDuration = const Duration(milliseconds: 500),
+    Curve implicitCurve = Curves.linear,
+    required this.body,
+    this.accentColor,
+    this.color,
+    this.colorOnScroll,
+    this.shadowColor,
+    this.iconColor,
+    this.padding,
+    this.insets,
+    this.height = 56.0,
+    this.elevation = 0.0,
+    this.liftOnScrollElevation = 4.0,
+    this.hintStyle,
+    this.titleStyle,
+    this.brightness,
+    this.bottom,
+    this.showCursor = true,
+    this.alwaysOpened = false,
+    this.clearQueryOnClose = true,
+    this.automaticallyImplyDrawerHamburger = true,
+    this.hideKeyboardOnDownScroll = false,
+    this.automaticallyImplyBackButton = true,
+    this.progress = 0.0,
+    this.transitionDuration = const Duration(milliseconds: 500),
+    this.transitionCurve = Curves.easeOut,
+    this.debounceDelay = Duration.zero,
+    this.title,
+    this.hint = 'Search...',
+    this.actions,
+    this.leadingActions,
+    this.onQueryChanged,
+    this.onSubmitted,
+    this.onFocusChanged,
+    this.controller,
+    this.textInputAction = TextInputAction.search,
+    this.textInputType = TextInputType.text,
+    this.autocorrect = true,
+    this.toolbarOptions,
+    this.onKeyEvent,
+  })  : assert(progress == null || (progress is num || progress is bool)),
+        super(key, implicitDuration, implicitCurve);
 
   static FloatingSearchAppBarState? of(BuildContext context) {
     return context.findAncestorStateOfType<FloatingSearchAppBarState>();
@@ -197,20 +196,18 @@ class FloatingSearchAppBar extends ImplicitlyAnimatedWidget {
 
 class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
     FloatingSearchAppBarStyle, FloatingSearchAppBar> {
-  final ValueNotifier<String> queryNotifer = ValueNotifier<String>('');
+  final ValueNotifier<String> queryNotifer = ValueNotifier('');
   final Handler _handler = Handler();
 
-  late final AnimationController controller =
+  late final controller =
       AnimationController(vsync: this, duration: transitionDuration)
         ..value = isAlwaysOpened ? 1.0 : 0.0
         ..addListener(() => setState(() {}))
-        ..addStatusListener((AnimationStatus status) {
+        ..addStatusListener((status) {
           _setInsets();
 
           if (status == AnimationStatus.dismissed) {
-            if (widget.clearQueryOnClose) {
-              clear();
-            }
+            if (widget.clearQueryOnClose) clear();
           }
         });
 
@@ -219,12 +216,12 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
     curve: widget.transitionCurve,
   );
 
-  late final AnimationController scrollController = AnimationController(
+  late final scrollController = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 200),
   )..addListener(() => setState(() {}));
 
-  late final CurvedAnimation scrollAnimation = CurvedAnimation(
+  late final scrollAnimation = CurvedAnimation(
     parent: scrollController,
     curve: Curves.easeInOutCubic,
   );
@@ -262,9 +259,8 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
 
   bool get hasActions => actions.isNotEmpty;
   List<Widget> get actions {
-    final List<Widget> actions =
-        widget.actions ?? <Widget>[FloatingSearchBarAction.searchToClear()];
-    final bool showHamburger = widget.automaticallyImplyDrawerHamburger &&
+    final actions = widget.actions ?? [FloatingSearchBarAction.searchToClear()];
+    final showHamburger = widget.automaticallyImplyDrawerHamburger &&
         Scaffold.of(context).hasEndDrawer;
     return showHamburger
         ? <Widget>[
@@ -276,8 +272,8 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
 
   bool get hasleadingActions => leadingActions.isNotEmpty;
   List<Widget> get leadingActions {
-    final List<Widget> actions = widget.leadingActions ?? const <Widget>[];
-    final bool showHamburger = widget.automaticallyImplyDrawerHamburger &&
+    final actions = widget.leadingActions ?? const <Widget>[];
+    final showHamburger = widget.automaticallyImplyDrawerHamburger &&
         Scaffold.of(context).hasDrawer;
 
     Widget? leading;
@@ -380,8 +376,8 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
   late EdgeInsets insets;
   void _setInsets() {
     bool hasActions(List<Widget> actions) {
-      final List<Widget> active = List<Widget>.from(actions)
-        ..retainWhere((Widget action) {
+      final active = List.from(actions)
+        ..retainWhere((action) {
           if (action is FloatingSearchBarAction) {
             return isOpen ? action.showIfOpened : action.showIfClosed;
           } else {
@@ -392,11 +388,11 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
       return active.isNotEmpty;
     }
 
-    final bool hasleadingActions = hasActions(leadingActions);
-    final bool hasEndActions = hasActions(actions);
+    final hasleadingActions = hasActions(leadingActions);
+    final hasEndActions = hasActions(actions);
 
-    final bool isDefaultPadding = style.padding.horizontal == 24.0;
-    final double inset = isDefaultPadding ? 4.0 : 0.0;
+    final isDefaultPadding = style.padding.horizontal == 24.0;
+    final inset = isDefaultPadding ? 4.0 : 0.0;
 
     insets = EdgeInsets.lerp(
       style.insets.copyWith(
@@ -418,10 +414,10 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
   }
 
   Widget _buildAppBar() {
-    final double height = style.height + _statusBarHeight;
+    final height = style.height + _statusBarHeight;
     double prevPixels = 0.0;
 
-    final Brightness brightness = widget.brightness ??
+    final brightness = widget.brightness ??
         (backgroundColor.computeLuminance() > 0.7
             ? Brightness.light
             : Brightness.dark);
@@ -435,15 +431,13 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
               statusBarBrightness: Brightness.dark,
               statusBarIconBrightness: Brightness.dark),
       child: NotificationListener<ScrollNotification>(
-        onNotification: (ScrollNotification notification) {
-          if (notification.metrics.axis != Axis.vertical) {
-            return false;
-          }
+        onNotification: (notification) {
+          if (notification.metrics.axis != Axis.vertical) return false;
 
-          final double pixels = notification.metrics.pixels;
+          final pixels = notification.metrics.pixels;
 
           if (widget.hideKeyboardOnDownScroll) {
-            final bool isDown = pixels > prevPixels;
+            final isDown = pixels > prevPixels;
             if (isDown && hasFocus) {
               unfocus();
               _wasUnfocusedOnScroll = true;
@@ -452,7 +446,7 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
             }
           }
 
-          final bool isAtTop = pixels < 1.0;
+          final isAtTop = pixels < 1.0;
           if (isAtTop != _isAtTop) {
             _isAtTop = isAtTop;
             isAtTop ? scrollController.reverse() : scrollController.forward();
@@ -464,7 +458,7 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
         },
         child: Stack(
           clipBehavior: Clip.none,
-          children: <Widget>[
+          children: [
             Padding(
               padding: EdgeInsets.only(top: height),
               child: widget.body,
@@ -477,14 +471,14 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
   }
 
   Widget _buildBar() {
-    final double statusBarHeight = isAppBar ? _statusBarHeight : 0.0;
-    final double elevation = lerpDouble(
+    final statusBarHeight = isAppBar ? _statusBarHeight : 0.0;
+    final elevation = lerpDouble(
       style.elevation,
       style.liftOnScrollElevation,
       scrollAnimation.value,
     )!;
 
-    final GestureDetector bar = GestureDetector(
+    final bar = GestureDetector(
       onTap: () {
         if (isOpen) {
           hasFocus = !hasFocus;
@@ -521,7 +515,7 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.bottomCenter,
-      children: <Widget>[
+      children: [
         bar,
         _FloatingSearchProgressBar(
           progress: widget.progress,
@@ -532,11 +526,11 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
   }
 
   Widget _buildInputAndActions() {
-    final IconThemeData iconTheme =
+    final iconTheme =
         Theme.of(context).iconTheme.copyWith(color: style.iconColor);
 
     return Row(
-      children: <Widget>[
+      children: [
         FloatingSearchActionBar(
           animation: transitionAnimation,
           actions: leadingActions,
@@ -572,7 +566,7 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
           height: double.infinity,
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: <Color>[
+              colors: [
                 backgroundColor.withOpacity(0.0),
                 backgroundColor.withOpacity(1.0),
               ],
@@ -584,15 +578,13 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
   }
 
   Widget _buildInputField() {
-    final Animation<double> animation =
-        transitionAnimation.drive(ValleyingTween());
+    final animation = transitionAnimation.drive(ValleyingTween());
 
-    final bool hasQuery = !widget.clearQueryOnClose && query.isNotEmpty;
-    final bool showTitle =
-        widget.title != null || (!hasQuery && query.isNotEmpty);
-    final double opacity = showTitle ? animation.value : 1.0;
+    final hasQuery = !widget.clearQueryOnClose && query.isNotEmpty;
+    final showTitle = widget.title != null || (!hasQuery && query.isNotEmpty);
+    final opacity = showTitle ? animation.value : 1.0;
 
-    final bool showTextInput =
+    final showTextInput =
         showTitle ? controller.value > 0.5 : controller.value > 0.0;
 
     Widget input;
@@ -607,8 +599,10 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
             scrollPadding: EdgeInsets.zero,
             scrollPhysics: const NeverScrollableScrollPhysics(),
             focusNode: _input.node,
+            maxLines: 1,
+            autofocus: false,
             autocorrect: widget.autocorrect,
-            contextMenuBuilder: widget.contextMenuBuilder,
+            toolbarOptions: widget.toolbarOptions,
             cursorColor: style.accentColor,
             style: style.queryStyle,
             textInputAction: widget.textInputAction,
@@ -638,16 +632,16 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).appBarTheme.toolbarTextStyle ??
-                Theme.of(context).textTheme.titleLarge ??
+                Theme.of(context).textTheme.titleSmall ??
                 const TextStyle(),
             child: input,
           );
         }
       } else {
-        final ThemeData theme = Theme.of(context);
-        final TextTheme textTheme = theme.textTheme;
+        final theme = Theme.of(context);
+        final textTheme = theme.textTheme;
 
-        final TextStyle? textStyle = hasQuery
+        final textStyle = hasQuery
             ? style.queryStyle ?? textTheme.titleMedium
             : style.hintStyle ??
                 textTheme.titleMedium?.copyWith(color: theme.hintColor);
@@ -686,9 +680,9 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
 
   @override
   FloatingSearchAppBarStyle get newValue {
-    final ThemeData theme = Theme.of(context);
-    final AppBarTheme appBar = theme.appBarTheme;
-    final TextDirection direction = Directionality.of(context);
+    final theme = Theme.of(context);
+    final AppBarThemeData appBar = theme.appBarTheme;
+    final direction = Directionality.of(context);
 
     return FloatingSearchAppBarStyle(
       height: widget.height ?? kToolbarHeight,
@@ -724,12 +718,13 @@ class FloatingSearchAppBarState extends ImplicitlyAnimatedWidgetState<
 }
 
 class _FloatingSearchProgressBar extends StatefulWidget {
-  const _FloatingSearchProgressBar({
-    required this.progress,
-    required this.color,
-  });
   final dynamic progress;
   final Color color;
+  const _FloatingSearchProgressBar({
+    Key? key,
+    required this.progress,
+    required this.color,
+  }) : super(key: key);
 
   @override
   _FloatingSearchProgressBarState createState() =>
@@ -757,7 +752,7 @@ class _FloatingSearchProgressBarState extends State<_FloatingSearchProgressBar>
   void didUpdateWidget(_FloatingSearchProgressBar oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    final bool show = progress != null &&
+    final show = progress != null &&
         (progress is num || (progress is bool && progress == true));
 
     show ? _controller.forward() : _controller.reverse();
@@ -765,10 +760,10 @@ class _FloatingSearchProgressBarState extends State<_FloatingSearchProgressBar>
 
   @override
   Widget build(BuildContext context) {
-    const double height = 2.75;
+    const height = 2.75;
 
-    final double? progressValue =
-        progress is num ? (progress as num).toDouble().clamp(0.0, 1.0) : null;
+    final progressValue =
+        progress is num ? progress.toDouble().clamp(0.0, 1.0) : null;
 
     if (showProgressBar) {
       return Opacity(
@@ -779,7 +774,7 @@ class _FloatingSearchProgressBarState extends State<_FloatingSearchProgressBar>
             value: progressValue,
             semanticsValue: progressValue?.toStringAsFixed(2),
             backgroundColor: Colors.transparent,
-            valueColor: AlwaysStoppedAnimation<Color>(widget.color),
+            valueColor: AlwaysStoppedAnimation(widget.color),
           ),
         ),
       );

@@ -8,6 +8,9 @@ import 'package:flutter/material.dart';
 /// when the user scrolls down and shown again when the user scrolls
 /// up.
 class FloatingSearchBarScrollNotifier extends StatelessWidget {
+  /// The vertically scrollable child.
+  final Widget child;
+
   /// Creates a [FloatingSearchBarScrollNotifier].
   ///
   /// This widget is useful, if you want to implement the common pattern
@@ -15,17 +18,14 @@ class FloatingSearchBarScrollNotifier extends StatelessWidget {
   /// when the user scrolls down and shown again when the user scrolls
   /// up.
   const FloatingSearchBarScrollNotifier({
-    super.key,
+    Key? key,
     required this.child,
-  });
-
-  /// The vertically scrollable child.
-  final Widget child;
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return NotificationListener<ScrollNotification>(
-      onNotification: (ScrollNotification notification) {
+      onNotification: (notification) {
         ScrollMetrics metrics = notification.metrics;
         // Dispatch the notifcation only for vertical
         // scrollables.
@@ -41,6 +41,7 @@ class FloatingSearchBarScrollNotifier extends StatelessWidget {
               maxScrollExtent: metrics.maxScrollExtent,
               minScrollExtent: metrics.minScrollExtent,
               viewportDimension: metrics.viewportDimension,
+              devicePixelRatio: metrics.devicePixelRatio
             );
           }
 
